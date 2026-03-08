@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Keuangan Telegram</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); }
+    .gradient-income { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .gradient-expense { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+    .tab-active { background: rgba(255,255,255,0.15); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.3s ease-out forwards; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-slate-900 text-white overflow-auto">
+  <div id="app" class="min-h-full w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"><!-- Header -->
+   <header class="sticky top-0 z-50 glass border-b border-white/10">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+       </div>
+       <div>
+        <h1 id="app-title" class="text-xl font-bold">Catatan Keuangan</h1>
+        <p class="text-xs text-slate-400">Kelola keuangan dengan mudah</p>
+       </div>
+      </div><button onclick="showGuide()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm font-medium transition flex items-center gap-2">
+       <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+       </svg> Setup Bot </button>
+     </div>
+    </div>
+   </header><!-- Summary Cards -->
+   <section class="max-w-4xl mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+     <div class="glass rounded-2xl p-5 border border-white/10">
+      <div class="flex items-center justify-between mb-3"><span class="text-slate-400 text-sm">Total Saldo</span>
+       <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+       </div>
+      </div>
+      <p id="total-balance" class="text-2xl font-bold">Rp 0</p>
+     </div>
+     <div class="gradient-income rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3"><span class="text-green-100 text-sm">Total Pemasukan</span>
+       <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+        </svg>
+       </div>
+      </div>
+      <p id="total-income" class="text-2xl font-bold">Rp 0</p>
+     </div>
+     <div class="gradient-expense rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-3"><span class="text-red-100 text-sm">Total Pengeluaran</span>
+       <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+        </svg>
+       </div>
+      </div>
+      <p id="total-expense" class="text-2xl font-bold">Rp 0</p>
+     </div>
+    </div>
+   </section><!-- Tab Navigation -->
+   <section class="max-w-4xl mx-auto px-4">
+    <div class="flex gap-2 p-1 glass rounded-xl border border-white/10"><button onclick="switchTab('transactions')" id="tab-transactions" class="tab-active flex-1 py-2 px-4 rounded-lg text-sm font-medium transition"> 📊 Transaksi </button> <button onclick="switchTab('add')" id="tab-add" class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition hover:bg-white/10"> ➕ Tambah </button> <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition hover:bg-white/10"> 🤖 Bot Setup </button>
+    </div>
+   </section><!-- Content Area -->
+   <main class="max-w-4xl mx-auto px-4 py-6"><!-- Transactions Tab -->
+    <div id="content-transactions" class="space-y-4">
+     <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Riwayat Transaksi</h2><select id="filter-type" onchange="filterTransactions()" class="bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-sm"> <option value="all">Semua</option> <option value="income">Pemasukan</option> <option value="expense">Pengeluaran</option> </select>
+     </div>
+     <div id="transactions-list" class="space-y-3 scrollbar-thin max-h-96 overflow-y-auto pr-2">
+      <div class="text-center py-12 text-slate-500">
+       <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+       </svg>
+       <p>Belum ada transaksi</p>
+       <p class="text-sm mt-1">Tambahkan transaksi pertama Anda!</p>
+      </div>
+     </div>
+    </div><!-- Add Transaction Tab -->
+    <div id="content-add" class="hidden">
+     <div class="glass rounded-2xl p-6 border border-white/10">
+      <h2 class="text-lg font-semibold mb-6">Tambah Transaksi Baru</h2>
+      <form id="transaction-form" class="space-y-4">
+       <div class="grid grid-cols-2 gap-4"><button type="button" onclick="setTransactionType('income')" id="btn-income" class="py-3 rounded-xl border-2 border-green-500 bg-green-500/20 text-green-400 font-medium transition"> ⬆️ Pemasukan </button> <button type="button" onclick="setTransactionType('expense')" id="btn-expense" class="py-3 rounded-xl border-2 border-white/20 text-slate-400 font-medium transition hover:border-red-500 hover:bg-red-500/20 hover:text-red-400"> ⬇️ Pengeluaran </button>
+       </div>
+       <div><label class="block text-sm text-slate-400 mb-2">Jumlah</label> <input type="number" id="input-amount" placeholder="100000" required class="w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition">
+       </div>
+       <div><label class="block text-sm text-slate-400 mb-2">Kategori</label> <select id="input-category" required class="w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"> <option value="">Pilih kategori</option> <optgroup label="Pemasukan" id="category-income"> <option value="Gaji">💼 Gaji</option> <option value="Bonus">🎁 Bonus</option> <option value="Investasi">📈 Investasi</option> <option value="Lainnya">📌 Lainnya</option> </optgroup> <optgroup label="Pengeluaran" id="category-expense"> <option value="Makanan">🍔 Makanan</option> <option value="Transport">🚗 Transport</option> <option value="Belanja">🛍️ Belanja</option> <option value="Tagihan">📄 Tagihan</option> <option value="Hiburan">🎮 Hiburan</option> <option value="Kesehatan">💊 Kesehatan</option> <option value="Lainnya">📌 Lainnya</option> </optgroup> </select>
+       </div>
+       <div><label class="block text-sm text-slate-400 mb-2">Keterangan</label> <input type="text" id="input-description" placeholder="Deskripsi transaksi" class="w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition">
+       </div><button type="submit" id="submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 font-semibold transition"> Simpan Transaksi </button>
+      </form>
+     </div>
+    </div><!-- Guide Tab -->
+    <div id="content-guide" class="hidden">
+     <div class="space-y-6"><!-- Telegram Bot Setup -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
+         <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-semibold">Step 1: Buat Bot Telegram</h3>
+         <p class="text-sm text-slate-400">Dapatkan token bot dari BotFather</p>
+        </div>
+       </div>
+       <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2">
+        <li>Buka Telegram, cari <code class="bg-slate-700 px-2 py-0.5 rounded">@BotFather</code></li>
+        <li>Kirim <code class="bg-slate-700 px-2 py-0.5 rounded">/newbot</code></li>
+        <li>Ikuti instruksi untuk memberi nama bot</li>
+        <li>Simpan <strong>Bot Token</strong> yang diberikan</li>
+       </ol>
+      </div><!-- Google Apps Script Setup -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-green-500 flex items-center justify-center">
+         <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M19.59 7H16V3.41L19.59 7zM15 9V3H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V9h-4z" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-semibold">Step 2: Setup Google Apps Script</h3>
+         <p class="text-sm text-slate-400">Buat backend untuk bot Anda</p>
+        </div>
+       </div>
+       <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2">
+        <li>Buka <code class="bg-slate-700 px-2 py-0.5 rounded">script.google.com</code></li>
+        <li>Klik "New Project"</li>
+        <li>Copy-paste kode di bawah ini</li>
+        <li>Ganti <code class="bg-slate-700 px-2 py-0.5 rounded">YOUR_BOT_TOKEN</code></li>
+        <li>Deploy sebagai Web App</li>
+        <li>Set webhook dengan URL deploy</li>
+       </ol>
+      </div><!-- Code Block -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+       <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold">📋 Kode Google Apps Script</h3><button onclick="copyCode()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm transition"> Copy Code </button>
+       </div>
+       <pre id="gas-code" class="bg-slate-950 rounded-xl p-4 overflow-x-auto text-xs text-green-400 leading-relaxed"><code>// ========================================
+// BOT TELEGRAM CATATAN KEUANGAN
+// Google Apps Script
+// ========================================
+
+const BOT_TOKEN = 'YOUR_BOT_TOKEN'; // Ganti dengan token bot Anda
+const SHEET_NAME = 'Keuangan';
+
+// Inisialisasi Spreadsheet
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(['ID', 'Tanggal', 'Tipe', 'Kategori', 'Jumlah', 'Keterangan', 'User ID']);
+  }
+  return sheet;
+}
+
+// Handle incoming messages
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const message = data.message;
+  
+  if (!message || !message.text) return;
+  
+  const chatId = message.chat.id;
+  const text = message.text.trim();
+  const userId = message.from.id;
+  
+  let response = '';
+  
+  if (text === '/start') {
+    response = `🎉 *Selamat datang di Bot Catatan Keuangan!*\n\n` +
+      `📝 *Cara Pakai:*\n` +
+      `• /masuk [jumlah] [kategori] [keterangan]\n` +
+      `• /keluar [jumlah] [kategori] [keterangan]\n` +
+      `• /saldo - Lihat saldo\n` +
+      `• /riwayat - Lihat 10 transaksi terakhir\n` +
+      `• /laporan - Laporan bulanan\n\n` +
+      `💡 *Contoh:*\n` +
+      `/masuk 5000000 Gaji Gaji bulan ini\n` +
+      `/keluar 50000 Makanan Makan siang`;
+  }
+  else if (text.startsWith('/masuk ')) {
+    response = addTransaction(text.substring(7), 'income', userId);
+  }
+  else if (text.startsWith('/keluar ')) {
+    response = addTransaction(text.substring(8), 'expense', userId);
+  }
+  else if (text === '/saldo') {
+    response = getBalance(userId);
+  }
+  else if (text === '/riwayat') {
+    response = getHistory(userId);
+  }
+  else if (text === '/laporan') {
+    response = getReport(userId);
+  }
+  else {
+    response = '❓ Perintah tidak dikenali. Ketik /start untuk bantuan.';
+  }
+  
+  sendMessage(chatId, response);
+}
+
+// Tambah transaksi
+function addTransaction(text, type, userId) {
+  const parts = text.split(' ');
+  if (parts.length &lt; 2) {
+    return '⚠️ Format salah!\nGunakan: /' + (type === 'income' ? 'masuk' : 'keluar') + ' [jumlah] [kategori] [keterangan]';
+  }
+  
+  const amount = parseInt(parts[0].replace(/\D/g, ''));
+  if (isNaN(amount) || amount &lt;= 0) {
+    return '⚠️ Jumlah tidak valid!';
+  }
+  
+  const category = parts[1] || 'Lainnya';
+  const description = parts.slice(2).join(' ') || '-';
+  const id = Utilities.getUuid();
+  const date = new Date().toISOString();
+  
+  const sheet = getSheet();
+  sheet.appendRow([id, date, type, category, amount, description, userId]);
+  
+  const emoji = type === 'income' ? '💰' : '💸';
+  const typeText = type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+  
+  return `${emoji} *${typeText} Tercatat!*\n\n` +
+    `📂 Kategori: ${category}\n` +
+    `💵 Jumlah: Rp ${amount.toLocaleString('id-ID')}\n` +
+    `📝 Keterangan: ${description}`;
+}
+
+// Cek saldo
+function getBalance(userId) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  
+  let income = 0, expense = 0;
+  
+  for (let i = 1; i &lt; data.length; i++) {
+    if (data[i][6] == userId) {
+      if (data[i][2] === 'income') income += data[i][4];
+      else if (data[i][2] === 'expense') expense += data[i][4];
+    }
+  }
+  
+  const balance = income - expense;
+  const emoji = balance &gt;= 0 ? '✅' : '⚠️';
+  
+  return `${emoji} *Ringkasan Keuangan*\n\n` +
+    `💰 Pemasukan: Rp ${income.toLocaleString('id-ID')}\n` +
+    `💸 Pengeluaran: Rp ${expense.toLocaleString('id-ID')}\n` +
+    `━━━━━━━━━━━━\n` +
+    `💵 Saldo: Rp ${balance.toLocaleString('id-ID')}`;
+}
+
+// Riwayat transaksi
+function getHistory(userId) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  
+  const userTx = data.filter((row, i) =&gt; i &gt; 0 &amp;&amp; row[6] == userId);
+  const recent = userTx.slice(-10).reverse();
+  
+  if (recent.length === 0) {
+    return '📭 Belum ada transaksi.';
+  }
+  
+  let msg = '📋 *10 Transaksi Terakhir*\n\n';
+  
+  recent.forEach((tx, i) =&gt; {
+    const emoji = tx[2] === 'income' ? '💰' : '💸';
+    const sign = tx[2] === 'income' ? '+' : '-';
+    const date = new Date(tx[1]).toLocaleDateString('id-ID');
+    msg += `${i+1}. ${emoji} ${sign}Rp ${tx[4].toLocaleString('id-ID')}\n`;
+    msg += `   ${tx[3]} • ${date}\n\n`;
+  });
+  
+  return msg;
+}
+
+// Laporan bulanan
+function getReport(userId) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  const now = new Date();
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  
+  let income = 0, expense = 0;
+  const categories = {};
+  
+  for (let i = 1; i &lt; data.length; i++) {
+    if (data[i][6] == userId) {
+      const txDate = new Date(data[i][1]);
+      if (txDate.getMonth() === month &amp;&amp; txDate.getFullYear() === year) {
+        if (data[i][2] === 'income') {
+          income += data[i][4];
+        } else {
+          expense += data[i][4];
+          const cat = data[i][3];
+          categories[cat] = (categories[cat] || 0) + data[i][4];
+        }
+      }
+    }
+  }
+  
+  const monthName = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  
+  let msg = `📊 *Laporan ${monthName}*\n\n`;
+  msg += `💰 Pemasukan: Rp ${income.toLocaleString('id-ID')}\n`;
+  msg += `💸 Pengeluaran: Rp ${expense.toLocaleString('id-ID')}\n`;
+  msg += `💵 Selisih: Rp ${(income - expense).toLocaleString('id-ID')}\n\n`;
+  
+  if (Object.keys(categories).length &gt; 0) {
+    msg += `📂 *Pengeluaran per Kategori:*\n`;
+    Object.entries(categories)
+      .sort((a, b) =&gt; b[1] - a[1])
+      .forEach(([cat, amt]) =&gt; {
+        const pct = ((amt / expense) * 100).toFixed(1);
+        msg += `• ${cat}: Rp ${amt.toLocaleString('id-ID')} (${pct}%)\n`;
+      });
+  }
+  
+  return msg;
+}
+
+// Kirim pesan
+function sendMessage(chatId, text) {
+  const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+  UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      chat_id: chatId,
+      text: text,
+      parse_mode: 'Markdown'
+    })
+  });
+}
+
+// Set Webhook (jalankan sekali setelah deploy)
+function setWebhook() {
+  const webAppUrl = 'YOUR_WEBAPP_URL'; // Ganti dengan URL deploy
+  const url = `https://api.telegram.org/bot${BOT_TOKEN}/setWebhook?url=${webAppUrl}`;
+  const response = UrlFetchApp.fetch(url);
+  Logger.log(response.getContentText());
+}</code></pre>
+      </div><!-- Final Steps -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-purple-500 flex items-center justify-center">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+         </svg>
+        </div>
+        <div>
+         <h3 class="font-semibold">Step 3: Deploy &amp; Aktivasi</h3>
+         <p class="text-sm text-slate-400">Langkah terakhir</p>
+        </div>
+       </div>
+       <ol class="list-decimal list-inside space-y-2 text-sm text-slate-300 ml-2">
+        <li>Klik "Deploy" → "New deployment"</li>
+        <li>Pilih type: "Web app"</li>
+        <li>Execute as: "Me"</li>
+        <li>Who has access: "Anyone"</li>
+        <li>Copy URL deployment</li>
+        <li>Ganti <code class="bg-slate-700 px-2 py-0.5 rounded">YOUR_WEBAPP_URL</code> di kode</li>
+        <li>Jalankan fungsi <code class="bg-slate-700 px-2 py-0.5 rounded">setWebhook()</code></li>
+        <li>Bot siap digunakan! 🎉</li>
+       </ol>
+      </div><!-- Commands Reference -->
+      <div class="glass rounded-2xl p-6 border border-white/10">
+       <h3 class="font-semibold mb-4">📖 Daftar Perintah Bot</h3>
+       <div class="grid gap-3 text-sm">
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-blue-600 px-2 py-1 rounded text-xs">/start</code> <span class="text-slate-300">Menampilkan menu bantuan</span>
+        </div>
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-green-600 px-2 py-1 rounded text-xs">/masuk</code> <span class="text-slate-300">Catat pemasukan: /masuk 5000000 Gaji Gaji bulanan</span>
+        </div>
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-red-600 px-2 py-1 rounded text-xs">/keluar</code> <span class="text-slate-300">Catat pengeluaran: /keluar 50000 Makanan Makan siang</span>
+        </div>
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-purple-600 px-2 py-1 rounded text-xs">/saldo</code> <span class="text-slate-300">Lihat total saldo saat ini</span>
+        </div>
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-yellow-600 px-2 py-1 rounded text-xs">/riwayat</code> <span class="text-slate-300">Lihat 10 transaksi terakhir</span>
+        </div>
+        <div class="flex items-start gap-3 p-3 bg-slate-800/50 rounded-xl"><code class="bg-pink-600 px-2 py-1 rounded text-xs">/laporan</code> <span class="text-slate-300">Lihat laporan keuangan bulanan</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Delete Confirmation Modal -->
+   <div id="delete-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 rounded-2xl p-6 max-w-sm w-full border border-white/10">
+     <h3 class="text-lg font-semibold mb-2">Hapus Transaksi?</h3>
+     <p class="text-slate-400 text-sm mb-6">Transaksi ini akan dihapus permanen dan tidak bisa dikembalikan.</p>
+     <div class="flex gap-3"><button onclick="closeDeleteModal()" class="flex-1 py-2 rounded-xl border border-white/20 hover:bg-white/10 transition">Batal</button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 transition">Hapus</button>
+     </div>
+    </div>
+   </div><!-- Toast -->
+   <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-3 rounded-xl bg-slate-700 text-sm z-50 animate-fade"></div>
+  </div>
+  <script>
+    // Config & State
+    const defaultConfig = {
+      app_title: 'Catatan Keuangan',
+      currency_symbol: 'Rp',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#f8fafc',
+      primary_action_color: '#3b82f6',
+      secondary_action_color: '#64748b',
+      font_family: 'Plus Jakarta Sans',
+      font_size: 16
+    };
+
+    let allTransactions = [];
+    let currentTransactionType = 'income';
+    let deleteTargetId = null;
+    let currentRecordCount = 0;
+
+    // Element SDK Setup
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const title = config.app_title || defaultConfig.app_title;
+          const font = config.font_family || defaultConfig.font_family;
+          const size = config.font_size || defaultConfig.font_size;
+          const bg = config.background_color || defaultConfig.background_color;
+          const surface = config.surface_color || defaultConfig.surface_color;
+          const text = config.text_color || defaultConfig.text_color;
+          const primary = config.primary_action_color || defaultConfig.primary_action_color;
+          const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+          document.getElementById('app-title').textContent = title;
+          document.body.style.fontFamily = `${font}, sans-serif`;
+          document.body.style.fontSize = `${size}px`;
+          document.getElementById('app').style.background = `linear-gradient(to bottom right, ${bg}, ${surface}, ${bg})`;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+            { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+            { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+            { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+            { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+          ],
+          borderables: [],
+          fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+          fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['app_title', config.app_title || defaultConfig.app_title],
+          ['currency_symbol', config.currency_symbol || defaultConfig.currency_symbol]
+        ])
+      });
+    }
+
+    // Data SDK Setup
+    const dataHandler = {
+      onDataChanged(data) {
+        allTransactions = data;
+        currentRecordCount = data.length;
+        updateSummary();
+        renderTransactions();
+      }
+    };
+
+    if (window.dataSdk) {
+      window.dataSdk.init(dataHandler);
+    }
+
+    // Format currency
+    function formatCurrency(amount) {
+      const symbol = (window.elementSdk?.config?.currency_symbol) || defaultConfig.currency_symbol;
+      return `${symbol} ${amount.toLocaleString('id-ID')}`;
+    }
+
+    // Update summary cards
+    function updateSummary() {
+      let income = 0, expense = 0;
+      allTransactions.forEach(tx => {
+        if (tx.type === 'income') income += tx.amount;
+        else expense += tx.amount;
+      });
+      
+      document.getElementById('total-income').textContent = formatCurrency(income);
+      document.getElementById('total-expense').textContent = formatCurrency(expense);
+      document.getElementById('total-balance').textContent = formatCurrency(income - expense);
+    }
+
+    // Render transactions
+    function renderTransactions() {
+      const container = document.getElementById('transactions-list');
+      const filter = document.getElementById('filter-type').value;
+      
+      let filtered = allTransactions;
+      if (filter !== 'all') {
+        filtered = allTransactions.filter(tx => tx.type === filter);
+      }
+      
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-500">
+            <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p>Belum ada transaksi</p>
+            <p class="text-sm mt-1">Tambahkan transaksi pertama Anda!</p>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = filtered.map(tx => {
+        const isIncome = tx.type === 'income';
+        const emoji = isIncome ? '💰' : '💸';
+        const color = isIncome ? 'text-green-400' : 'text-red-400';
+        const sign = isIncome ? '+' : '-';
+        const date = new Date(tx.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        
+        return `
+          <div class="glass rounded-xl p-4 border border-white/10 animate-fade flex items-center justify-between" data-id="${tx.__backendId}">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl ${isIncome ? 'bg-green-500/20' : 'bg-red-500/20'} flex items-center justify-center text-lg">
+                ${emoji}
+              </div>
+              <div>
+                <p class="font-medium">${tx.category}</p>
+                <p class="text-xs text-slate-400">${tx.description || '-'} • ${date}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <p class="${color} font-semibold">${sign}${formatCurrency(tx.amount)}</p>
+              <button onclick="showDeleteModal('${tx.__backendId}')" class="w-8 h-8 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      ['transactions', 'add', 'guide'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.remove('tab-active');
+        document.getElementById(`content-${t}`).classList.add('hidden');
+      });
+      document.getElementById(`tab-${tab}`).classList.add('tab-active');
+      document.getElementById(`content-${tab}`).classList.remove('hidden');
+    }
+
+    // Set transaction type
+    function setTransactionType(type) {
+      currentTransactionType = type;
+      const incomeBtn = document.getElementById('btn-income');
+      const expenseBtn = document.getElementById('btn-expense');
+      
+      if (type === 'income') {
+        incomeBtn.className = 'py-3 rounded-xl border-2 border-green-500 bg-green-500/20 text-green-400 font-medium transition';
+        expenseBtn.className = 'py-3 rounded-xl border-2 border-white/20 text-slate-400 font-medium transition hover:border-red-500 hover:bg-red-500/20 hover:text-red-400';
+      } else {
+        expenseBtn.className = 'py-3 rounded-xl border-2 border-red-500 bg-red-500/20 text-red-400 font-medium transition';
+        incomeBtn.className = 'py-3 rounded-xl border-2 border-white/20 text-slate-400 font-medium transition hover:border-green-500 hover:bg-green-500/20 hover:text-green-400';
+      }
+    }
+
+    // Filter transactions
+    function filterTransactions() {
+      renderTransactions();
+    }
+
+    // Form submission
+    document.getElementById('transaction-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (currentRecordCount >= 999) {
+        showToast('⚠️ Batas maksimum 999 transaksi tercapai!', 'error');
+        return;
+      }
+      
+      const amount = parseInt(document.getElementById('input-amount').value);
+      const category = document.getElementById('input-category').value;
+      const description = document.getElementById('input-description').value;
+      
+      if (!amount || !category) {
+        showToast('⚠️ Lengkapi semua field!', 'error');
+        return;
+      }
+      
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.textContent = 'Menyimpan...';
+      submitBtn.disabled = true;
+      
+      const transaction = {
+        id: Date.now().toString(),
+        type: currentTransactionType,
+        category,
+        amount,
+        description: description || '-',
+        date: new Date().toISOString()
+      };
+      
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(transaction);
+        if (result.isOk) {
+          showToast('✅ Transaksi berhasil disimpan!');
+          e.target.reset();
+          switchTab('transactions');
+        } else {
+          showToast('❌ Gagal menyimpan transaksi', 'error');
+        }
+      }
+      
+      submitBtn.textContent = 'Simpan Transaksi';
+      submitBtn.disabled = false;
+    });
+
+    // Delete modal
+    function showDeleteModal(id) {
+      deleteTargetId = id;
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      deleteTargetId = null;
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    async function confirmDelete() {
+      if (!deleteTargetId) return;
+      
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.textContent = 'Menghapus...';
+      btn.disabled = true;
+      
+      const tx = allTransactions.find(t => t.__backendId === deleteTargetId);
+      if (tx && window.dataSdk) {
+        const result = await window.dataSdk.delete(tx);
+        if (result.isOk) {
+          showToast('🗑️ Transaksi dihapus');
+        } else {
+          showToast('❌ Gagal menghapus', 'error');
+        }
+      }
+      
+      btn.textContent = 'Hapus';
+      btn.disabled = false;
+      closeDeleteModal();
+    }
+
+    // Show guide
+    function showGuide() {
+      switchTab('guide');
+    }
+
+    // Copy code
+    function copyCode() {
+      const code = document.getElementById('gas-code').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast('📋 Kode berhasil di-copy!');
+      });
+    }
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-3 rounded-xl text-sm z-50 animate-fade ${type === 'error' ? 'bg-red-600' : 'bg-slate-700'}`;
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d94b37a9781b573',t:'MTc3MzAwMjkxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
